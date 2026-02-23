@@ -1,17 +1,17 @@
 {% extends ['@ibexadesign/layout.html.twig', '@ibexadesign/ui/layout.html.twig'] %}
 
 {% block breadcrumbs %}
-    {% include ['@ibexadesign/parts/breadcrumbs.html.twig', '@ibexadesign/ui/breadcrumbs.html.twig'] with { items: [
-        { value: 'breadcrumb.admin'|trans(domain='messages')|desc('Admin') },
-        { value: 'logs_ui.menu.label'|trans }
-    ]} %}
+    {{ include(['@ibexadesign/parts/breadcrumbs.html.twig', '@ibexadesign/ui/breadcrumbs.html.twig'], { items: [
+        { value: 'breadcrumb.admin'|trans(domain: 'messages')|desc('Admin') },
+        { value: 'logs_ui.menu.label'|trans },
+    ] }) }}
 {% endblock %}
 
 {% block header %}
-    {% include ['@ibexadesign/parts/page_title.html.twig', '@ibexadesign/ui/page_title.html.twig'] with {
+    {{ include(['@ibexadesign/parts/page_title.html.twig', '@ibexadesign/ui/page_title.html.twig'], {
         title: 'logs_ui.menu.label'|trans,
-        iconName: 'contentlist'
-    } %}
+        iconName: 'contentlist',
+    }) }}
 {% endblock %}
 
 {% block content %}
@@ -42,7 +42,7 @@
                 {{ 'logs_ui.text.all_levels'|trans }}
             </a>
             {% for item in log_levels %}
-                <a href="{{ path('ibexa_logs_ui_index', {level: item|lower}) }}" class="btn {{ level == item|lower ? 'btn-primary' : 'btn-secondary' }}">
+                <a href="{{ path('ibexa_logs_ui_index', { level: item|lower }) }}" class="btn {{ level == item|lower ? 'btn-primary' : 'btn-secondary' }}">
                     {{ item }}
                 </a>
             {% endfor %}
@@ -53,17 +53,17 @@
         {% if per_page_logs < total %}
             <div class="mb-2">
                 {% if page != 1 %}
-                    <strong>{{ 'logs_ui.text.page'|trans({'%page%': page, '%pages%': pages}) }}</strong>.
+                    <strong>{{ 'logs_ui.text.page'|trans({ '%page%': page, '%pages%': pages }) }}</strong>.
                 {% endif %}
-                {{ 'logs_ui.text.pagination'|trans({'%perPage%': logs|length|number_format(0, ',', ' '), '%total%': total|number_format(0, ',', ' ')})|raw }}
+                {{ 'logs_ui.text.pagination'|trans({ '%perPage%': logs|length|number_format(0, ',', ' '), '%total%': total|number_format(0, ',', ' ') })|raw }}
             </div>
         {% endif %}
 
         {% if logs is empty %}
             <p class="alert alert-warning">
-                {{ 'logs_ui.text.is_empty'|trans({'%level%': level}) }}
+                {{ 'logs_ui.text.is_empty'|trans({ '%level%': level }) }}
                 <br>
-                {{ 'logs_ui.text.max_logs'|trans({'%maxLogs%': max_logs}) }}
+                {{ 'logs_ui.text.max_logs'|trans({ '%maxLogs%': max_logs }) }}
                 <br><br>
                 {{ 'logs_ui.text.log_path'|trans }} {{ log_path }}
             </p>
@@ -93,13 +93,13 @@
                                     {% if log.context is not empty %}
                                         <div class="mt-2">
                                             <strong>{{ 'logs_ui.text.context'|trans }}&nbsp;</strong>
-                                            {{ dump_log_context(log.context, maxDepth=1) }}
+                                            {{ dump_log_context(log.context, maxDepth: 1) }}
                                         </div>
                                     {% endif %}
                                     {% if log.extra is not empty %}
                                         <div class="mt-2">
                                             <strong>{{ 'logs_ui.text.extra'|trans }}&nbsp;</strong>
-                                            {{ dump_log_context(log.extra, maxDepth=1) }}
+                                            {{ dump_log_context(log.extra, maxDepth: 1) }}
                                         </div>
                                     {% endif %}
                                 </details>

@@ -1,7 +1,13 @@
 {
     "name": "fkeloks/ibexa-logs-ui",
     "description": "",
-    "keywords": ["ibexa", "logs", "bundle", "ui", "admin"],
+    "keywords": [
+        "ibexa",
+        "logs",
+        "bundle",
+        "ui",
+        "admin"
+    ],
     "type": "symfony-bundle",
     "homepage": "https://github.com/fkeloks/ibexa-logs-ui",
     "license": "MIT",
@@ -22,17 +28,17 @@
         }
     },
     "require": {
-        "php": ">=7.4",
+        "php": "~8.3.0",
         "ext-json": "*",
         "http-interop/http-factory-guzzle": "^1.2",
-        "ibexa/admin-ui": "^4.0",
-        "ibexa/core": "^4.0",
-        "monolog/monolog": "^2.2",
-        "symfony/cache": "^5.2",
-        "symfony/web-profiler-bundle": "^5.2"
+        "ibexa/admin-ui": "^5.0",
+        "ibexa/core": "^5.0",
+        "monolog/monolog": "^3.0",
+        "symfony/cache": "7.3.*",
+        "symfony/web-profiler-bundle": "7.3.*"
     },
     "require-dev": {
-        "phpunit/phpunit": "^8.5.23"
+        "phpunit/phpunit": "^11.0"
     },
     "scripts": {
         "tests": "phpunit"

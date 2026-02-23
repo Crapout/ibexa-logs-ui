@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IbexaLogsUi\Bundle\LogManager;
 
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
@@ -7,25 +9,27 @@ use Symfony\Component\Cache\CacheItem;
 
 class LogsCache
 {
-    /** @var FilesystemAdapter */
-    private $cacheSystem;
+    private FilesystemAdapter $cacheSystem;
 
-    /** @var string */
-    private $logPath;
-
-    public function __construct(string $logPath, string $cacheDirectory)
-    {
-        $this->logPath = $logPath;
-        $this->cacheSystem = new FilesystemAdapter('ibexa_logs_ui', 0, $cacheDirectory);
+    public function __construct(
+        private readonly string $logPath,
+        private readonly string $cacheDirectory,
+    ) {
+        $this->cacheSystem = new FilesystemAdapter('ibexa_logs_ui', 0, $this->cacheDirectory);
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public function get(callable $setter): array
     {
         /** @var CacheItem $cacheItem */
         $cacheItem = $this->cacheSystem->getItem($this->getCacheKey());
 
         if ($cacheItem->isHit()) {
-            return $cacheItem->get();
+            $value = $cacheItem->get();
+
+            return \is_array($value) ? $value : [];
         }
 
         $value = $setter();

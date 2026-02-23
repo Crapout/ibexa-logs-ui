@@ -12,7 +12,8 @@ Symfony bundle dedicated to Ibexa, to add a log management interface to the back
 **Details**:
 
 * Author: Florian Bouché
-* Licence: [MIT]([https://opensource.org/licenses/MIT](https://opensource.org/licenses/MIT))
+* Contributor : Florian P.
+* Licence: [MIT](https://opensource.org/licenses/MIT)
 
 **Available translations**:
 
@@ -21,8 +22,8 @@ Symfony bundle dedicated to Ibexa, to add a log management interface to the back
 
 ## Requirements
 
-* php: >=7.4
-* ibexa: 4.0+
+* php: ~8.3.0
+* ibexa: 5.0+
 
 :warning: Warning, in its current version, the bundle **only supports** log files in `Monolog/LineFormatter` format.  
 [LineFormatter from Github](https://github.com/Seldaek/monolog/blob/master/src/Monolog/Formatter/LineFormatter.php)
@@ -44,7 +45,7 @@ the [installation chapter](https://getcomposer.org/doc/00-intro.md) of the Compo
 ### Step 2: Enable the Bundle
 
 Add `IbexaLogsUi\Bundle\IbexaLogsUiBundle::class => ['dev' => true]`, in the `config/bundles.php` file, just before
-the `EzPlatformAdminUiBundle` line.
+the `IbexaAdminUiBundle` line.
 
 Like this:
 
@@ -54,7 +55,7 @@ Like this:
 return [
     // ...
     IbexaLogsUi\Bundle\IbexaLogsUiBundle::class => ['dev' => true],
-    EzSystems\EzPlatformAdminUiBundle\EzPlatformAdminUiBundle::class => ['all' => true],
+    Ibexa\AdminUi\IbexaAdminUiBundle::class => ['all' => true],
     // ...
 ];
 ```
@@ -64,10 +65,10 @@ If desired, the bundle can be activated in prod mode by replacing `dev` with `pr
 ### Step 3: Import bundle routing file
 
 ```yaml
-# app/config/routing.yml or config/routing.yaml
+# config/routes.yaml
 
 _ibexa_logs_ui:
-    resource: "@IbexaLogsUiBundle/Resources/config/routing.yml"
+    resource: "@IbexaLogsUiBundle/Resources/config/routes.yaml"
 ```
 
 ## License

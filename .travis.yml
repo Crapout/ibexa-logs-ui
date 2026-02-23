@@ -1,4 +1,4 @@
-dist: bionic
+dist: jammy
 language: php
 
 env:
@@ -8,14 +8,8 @@ env:
 matrix:
     fast_finish: true
     include:
-        - php: 7.4
-        - php: 7.4
-          env: SETUP=lowest
-        - php: 8.0
-        - php: 8.0
-          env: SETUP=lowest
-        - php: 8.1
-        - php: 8.1
+        - php: 8.3
+        - php: 8.3
           env: SETUP=lowest
 
 cache:

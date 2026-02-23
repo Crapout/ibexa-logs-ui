@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IbexaLogsUi\Bundle\EventSubscriber;
 
-use EzSystems\EzPlatformAdminUi\Menu\Event\ConfigureMenuEvent;
-use EzSystems\EzPlatformAdminUi\Menu\MainMenuBuilder;
+use Ibexa\AdminUi\Menu\Event\ConfigureMenuEvent;
+use Ibexa\AdminUi\Menu\MainMenuBuilder;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class MenuSubscriber implements EventSubscriberInterface
@@ -26,7 +28,7 @@ class MenuSubscriber implements EventSubscriberInterface
         $menu[MainMenuBuilder::ITEM_ADMIN]->addChild('logs_ui', [
             'label' => 'logs_ui.menu.label',
             'route' => 'ibexa_logs_ui_index',
-            'extras' => ['translation_domain' => 'messages']
+            'extras' => ['translation_domain' => 'messages'],
         ]);
     }
 }

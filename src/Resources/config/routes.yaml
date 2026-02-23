@@ -1,0 +1,3 @@
+ibexa_logs_ui_controllers:
+    resource: '../../Controller/'
+    type: attribute

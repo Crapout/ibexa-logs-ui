@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IbexaLogsUi\Bundle\LogManager;
 
 use IbexaLogsUi\Bundle\Controller\LogsManagerController;
@@ -7,7 +9,7 @@ use IbexaLogsUi\Bundle\Parser\LineLogParser;
 
 class LogFile
 {
-    /** @var array Log levels for Bootstrap classes */
+    /** @var array<string, string> Log levels for Bootstrap classes */
     public const LOG_LEVELS = [
         'DEBUG' => 'secondary',
         'INFO' => 'info',
@@ -16,30 +18,27 @@ class LogFile
         'ERROR' => 'danger',
         'CRITICAL' => 'danger',
         'ALERT' => 'danger',
-        'EMERGENCY' => 'danger'
+        'EMERGENCY' => 'danger',
     ];
 
-    private $filePath;
-
-    public function __construct(string $filePath)
+    public function __construct(private readonly string $filePath)
     {
-        $this->filePath = $filePath;
     }
 
     /**
      * Read lines from current log file
-     * Inspired by the work of Ain Tohvri
+     * Inspired by the work of Ain Tohvri.
      *
      * @see http://tekkie.flashbit.net/php/tail-functionality-in-php
      *
      * @param int $lines
      * @param bool $skipEmptyLines
      *
-     * @return array
+     * @return string[]
      */
     public function tail(int $lines = 100, bool $skipEmptyLines = true): array
     {
-        $handle = fopen($this->filePath, 'rb');
+        $handle = fopen($this->filePath, 'r');
         $lineCounter = $lines;
         $beginning = false;
         $text = [];
@@ -48,27 +47,26 @@ class LogFile
         while ($lineCounter > 0) {
             $t = ' ';
             while ($t !== "\n") {
-                if (fseek($handle, $pos, SEEK_END) === -1) {
+                if (fseek($handle, $pos, \SEEK_END) === -1) {
                     $beginning = true;
                     break;
                 }
 
                 $t = fgetc($handle);
-                $pos--;
+                --$pos;
             }
 
-            $lineCounter--;
+            --$lineCounter;
             if ($beginning) {
                 rewind($handle);
             }
 
             $line = fgets($handle);
-            if (trim($line)) {
+            if (\is_string($line) && trim($line)) {
                 $text[$lines - $lineCounter - 1] = $line;
             } elseif ($skipEmptyLines && $lineCounter < ($lines + LogsManagerController::PER_PAGE_LOGS)) {
-                $lineCounter++;
+                ++$lineCounter;
             }
-
 
             if ($beginning) {
                 break;
@@ -81,24 +79,24 @@ class LogFile
     }
 
     /**
-     * Parse log line
+     * Parse log line.
      *
-     * @param array $lines
+     * @param string[] $lines
      *
-     * @return array
+     * @return array<int, array<string, mixed>>
      */
     public function parse(array $lines): array
     {
-        $lines = array_map(static function ($log) {
-            $log = (new LineLogParser)->parse($log);
+        $lines = array_map(static function (string $log) {
+            $log = (new LineLogParser())->parse($log);
 
-            if (array_key_exists('level', $log) && array_key_exists($log['level'], self::LOG_LEVELS)) {
+            if (\array_key_exists('level', $log) && \array_key_exists($log['level'], self::LOG_LEVELS)) {
                 $log['class'] = self::LOG_LEVELS[$log['level']];
             }
 
             return $log;
         }, $lines);
 
-        return array_filter($lines, 'count');
+        return array_filter($lines, static fn (array $log): bool => \count($log) > 0);
     }
 }

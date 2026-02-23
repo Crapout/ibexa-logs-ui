@@ -2,7 +2,7 @@
     {% if pages > 1 %}
         <div class="ibexa-pagination">
             <div class="ibexa-pagination__info">
-                {{ 'logs_ui.text.pagination'|trans({'%perPage%': perPageLogs|number_format(0, ',', ' '), '%total%': total|number_format(0, ',', ' ')})|raw }}
+                {{ 'logs_ui.text.pagination'|trans({ '%perPage%': perPageLogs|number_format(0, ',', ' '), '%total%': total|number_format(0, ',', ' ') })|raw }}
             </div>
             <ul class="pagination ibexa-pagination__navigation">
                 {% for i in 1..pages %}
@@ -15,7 +15,7 @@
                                 <button class="page-link" aria-disabled="true">...</button>
                             </li>
                         {% endif %}
-                    {% elseif 0 == (current + nearbyPagesLimit) - loop.index  and (current + nearbyPagesLimit) < pages %}
+                    {% elseif 0 == (current + nearbyPagesLimit) - loop.index and (current + nearbyPagesLimit) < pages %}
                         <li class="page-item disabled">
                             <button class="page-link" aria-disabled="true">...</button>
                         </li>

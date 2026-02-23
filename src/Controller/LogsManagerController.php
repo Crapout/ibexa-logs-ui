@@ -1,32 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IbexaLogsUi\Bundle\Controller;
 
+use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use IbexaLogsUi\Bundle\LogManager\LogFile;
 use IbexaLogsUi\Bundle\LogManager\LogsCache;
-use Ibexa\Contracts\AdminUi\Controller\Controller;
-use Monolog\Handler\HandlerInterface;
 use Monolog\Logger;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
 class LogsManagerController extends Controller
 {
     public const PER_PAGE_LOGS = 200;
     public const MAX_LOGS = 3000;
 
-    /** @var string */
-    private $kernelCacheDir;
-
-    /** @var Logger */
-    private $monologLogger;
-
-    public function __construct(string $kernelCacheDir, Logger $monologLogger)
-    {
-        $this->kernelCacheDir = $kernelCacheDir;
-        $this->monologLogger = $monologLogger;
+    public function __construct(
+        private readonly string $kernelCacheDir,
+        private readonly Logger $monologLogger,
+    ) {
     }
 
+    #[Route(
+        '/ibexa-logs-ui/{level}/{page}',
+        name: 'ibexa_logs_ui_index',
+        defaults: ['level' => 'all', 'page' => 1],
+        requirements: ['level' => '\w+', 'page' => '\d+']
+    )]
     public function index(string $level = 'all', int $page = 1): Response
     {
         if ($level === 'reload') {
@@ -38,7 +40,7 @@ class LogsManagerController extends Controller
         $logPaths = $this->getLogPaths();
         $logPath = reset($logPaths);
 
-        if (!is_string($logPath) || !file_exists($logPath)) {
+        if (!\is_string($logPath) || !file_exists($logPath)) {
             return $this->renderLogs($logPath, $level, $page);
         }
 
@@ -68,17 +70,18 @@ class LogsManagerController extends Controller
             return $this->renderLogs($logPath, $level, $page);
         }
 
-        $total = count($logs);
+        $total = \count($logs);
         $logs = array_chunk($logs, 200);
 
         // Invalid page number
-        if (!array_key_exists($page - 1, $logs)) {
+        if (!\array_key_exists($page - 1, $logs)) {
             return $this->renderLogs($logPath, $level, $page, $total, $logs[0], $logLevels);
         }
 
         return $this->renderLogs($logPath, $level, $page, $total, $logs[$page - 1], $logLevels);
     }
 
+    #[Route('/ibexa-logs-ui/reload', name: 'ibexa_logs_ui_reload')]
     public function reload(): Response
     {
         $this->denyAccessUnlessGranted(new Attribute('ibexa_logs_ui', 'view'));
@@ -86,7 +89,7 @@ class LogsManagerController extends Controller
         $logPaths = $this->getLogPaths();
         $logPath = reset($logPaths);
 
-        if (is_string($logPath) && file_exists($logPath)) {
+        if (\is_string($logPath) && file_exists($logPath)) {
             $logsCache = new LogsCache($logPath, $this->kernelCacheDir);
             $logsCache->clear();
         }
@@ -94,27 +97,37 @@ class LogsManagerController extends Controller
         return $this->redirectToRoute('ibexa_logs_ui_index');
     }
 
+    /**
+     * @return string[]
+     */
     private function getLogPaths(): array
     {
-        return array_map(static function (HandlerInterface $handler) {
-            return method_exists($handler, 'getUrl') ? $handler->getUrl() : $handler->getHandler()->getUrl();
-        }, array_filter($this->monologLogger->getHandlers(), static function (HandlerInterface $handler) {
-            return
-                method_exists($handler, 'getUrl') ||
-                (
-                    method_exists($handler, 'getHandler') &&
-                    method_exists($handler->getHandler(), 'getUrl')
-                );
-        }));
+        $paths = [];
+        foreach ($this->monologLogger->getHandlers() as $handler) {
+            if (method_exists($handler, 'getUrl')) {
+                $paths[] = $handler->getUrl();
+            } elseif (method_exists($handler, 'getHandler')) {
+                $nestedHandler = $handler->getHandler();
+                if (method_exists($nestedHandler, 'getUrl')) {
+                    $paths[] = $nestedHandler->getUrl();
+                }
+            }
+        }
+
+        return $paths;
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $logs
+     * @param string[] $logLevels
+     */
     private function renderLogs(
         string $logPath,
         string $level,
         int $page,
         int $total = 0,
         array $logs = [],
-        array $logLevels = LogFile::LOG_LEVELS
+        array $logLevels = LogFile::LOG_LEVELS,
     ): Response {
         return $this->render('@ibexadesign/logs/logs.html.twig', [
             'log_path' => $logPath,
@@ -122,7 +135,7 @@ class LogsManagerController extends Controller
             'page' => $page,
             'total' => $total,
             'logs' => $logs,
-            'log_levels' => $logLevels
+            'log_levels' => $logLevels,
         ]);
     }
 }

@@ -1,0 +1,16 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    IbexaLogsUi\Bundle\:
+        resource: '../../*'
+        exclude: '../../{DependencyInjection,Entity,Tests,IbexaLogsUiBundle.php}'
+
+    IbexaLogsUi\Bundle\Controller\LogsManagerController:
+        arguments:
+            $kernelCacheDir: '%kernel.cache_dir%'
+            $monologLogger: '@monolog.logger'
+        tags:
+            - { name: controller.service_arguments }
